@@ -1,0 +1,32 @@
+name: Build APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: 8.9 }
+      - name: Build game
+        working-directory: game
+        run: |
+          mkdir -p ../android/app/src/main/assets
+          npm ci
+          npm run build
+      - name: Build APK
+        run: |
+          gradle -p android assembleRelease --no-daemon
+          mkdir out && cp android/app/build/outputs/apk/release/app-release.apk out/Knife-Rush-v1.0.0.apk
+          "$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)/apksigner" verify --verbose out/Knife-Rush-v1.0.0.apk
+          "$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)/aapt2" dump badging out/Knife-Rush-v1.0.0.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: Knife-Rush-APK, path: out/*.apk }

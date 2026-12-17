@@ -1,0 +1,20 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.kniferush.game'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.kniferush.game'
+        minSdk 24
+        targetSdk 35
+        versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger())
+        versionName '1.0.0'
+    }
+    // Test key, kept in the repo so every build can be installed over the last one.
+    // For the Play Store, make a private key and keep it out of this repo.
+    signingConfigs {
+        test { storeFile file('test.keystore'); storePassword 'kniferush'; keyAlias 'test'; keyPassword 'kniferush' }
+    }
+    buildTypes { release { minifyEnabled false; signingConfig signingConfigs.test } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}

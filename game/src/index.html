@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Knife Rush</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c" aria-label="Knife Rush game. Hold anywhere to chop, release to lift the knife."></canvas>
+<div id="flash"></div>
+
+<div id="hud" hidden>
+  <div class="top">
+    <div class="scorebox"><div id="score">0</div><div class="lives" id="lives" aria-label="Knives left"></div></div>
+    <div class="prog"><span id="lvl">1</span><div class="bar"><i id="bar"></i></div></div>
+    <button class="ico" id="pauseBtn" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button>
+  </div>
+  <div id="combo"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26"/><circle id="ring" cx="32" cy="32" r="26"/></svg><b id="mult">1x</b></div>
+  <div id="coach" role="status"></div>
+</div>
+<div id="pops"></div>
+
+<section id="home" class="screen" hidden>
+  <h1><span>Knife</span><span>Rush</span></h1>
+  <div class="stack">
+    <button class="btn big" id="playBtn">Play level 1</button>
+    <div class="row"><button class="btn alt" id="levelsBtn">Levels</button><button class="btn alt" id="endlessBtn">Endless</button></div>
+    <p class="best" id="best"></p>
+    <div class="row toggles">
+      <button class="ico tog" data-p="sound" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12"/></svg></button>
+      <button class="ico tog" data-p="music" aria-label="Music"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12M9 18a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0zM19 16a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"/></svg></button>
+      <button class="ico tog" data-p="vibrate" aria-label="Vibration"><svg viewBox="0 0 24 24"><path d="M8 4h8v16H8zM4.5 8v8M1.8 10v4M19.5 8v8M22.2 10v4"/></svg></button>
+    </div>
+  </div>
+</section>
+
+<section id="levels" class="screen dim" hidden><div class="card"><h2>Levels</h2><div id="grid"></div><button class="btn alt" data-go="home">Back</button></div></section>
+
+<section id="pause" class="screen dim" hidden><div class="card"><h2>Paused</h2><button class="btn" id="resumeBtn">Resume</button><button class="btn alt" id="restartBtn">Restart</button><button class="btn alt" data-go="home">Home</button></div></section>
+
+<section id="result" class="screen dim" hidden><div class="card"><h2 id="rTitle"></h2><div id="stars" aria-hidden="true"></div><p id="rMsg"></p><div class="stats"><div><b id="rScore">0</b><span>Score</span></div><div><b id="rSlices">0</b><span>Slices</span></div><div><b id="rCut">0%</b><span id="rCutL">Chopped</span></div></div><button class="btn" id="nextBtn">Next level</button><div class="row"><button class="btn alt" id="againBtn">Replay</button><button class="btn alt" data-go="home">Home</button></div></div></section>
+
+<div id="err" class="screen dim" hidden><div class="card"><h2>3D is not available</h2><p>Update "Android System WebView" and Chrome from the Play Store, then open Knife Rush again.</p></div></div>
+<script src="game.js"></script>
+</body>
+</html>
