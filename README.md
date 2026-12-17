@@ -10,7 +10,8 @@ An offline 3D vegetable-chopping game for Android. Hold to chop, release to lift
 
 ## Get the APK
 
-Every push to `main` builds it. Open **Actions**, pick the latest **Build APK** run, and download **Knife-Rush-APK**.
+Every push to `main` builds it and saves it on the `apk` branch:
+[Download Knife-Rush.apk](https://github.com/vishwarahulmailbox-stack/Knife-Rush/raw/apk/Knife-Rush.apk)
 
 ## Change the game
 
