@@ -2,6 +2,7 @@ name: Build APK
 on:
   push:
     branches: [main]
+    paths: ['game/**', 'android/**', '.github/workflows/build-apk.yml']
   workflow_dispatch:
 permissions:
   contents: write

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Khel Dabba</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<canvas id="gl" hidden></canvas><canvas id="cv" hidden></canvas><div id="dom" hidden></div>
+<div id="cross" hidden><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="26"/><path d="M40 4v20M40 56v20M4 40h20M56 40h20"/><circle class="dot" cx="40" cy="40" r="3.500"/></svg></div>
+<div id="pad" hidden></div>
+<div id="flash"></div>
+<div id="hud" hidden>
+  <div class="top">
+    <div class="scorebox"><div id="score">0</div><div id="pips"></div></div>
+    <div class="mid"><span id="label"></span><div class="bar" id="barBox"><i id="bar"></i></div></div>
+    <button class="ico" id="pauseBtn" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z"/></svg></button>
+  </div>
+  <div id="note"></div>
+  <div id="how" role="status"></div>
+</div>
+<div id="pops"></div>
+
+<main id="home">
+  <header><div class="logo" aria-label="Khel Dabba"><span>Khel</span><span>Dabba</span></div>
+    <div class="togs">
+      <button class="ico tog" data-p="sound" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16 8.500a5 5 0 010 7M18.500 6a8.500 8.500 0 010 12"/></svg></button>
+      <button class="ico tog" data-p="music" aria-label="Music"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12M9 18a2.500 2.500 0 11-5 0 2.500 2.500 0 015 0zM19 16a2.500 2.500 0 11-5 0 2.500 2.500 0 015 0z"/></svg></button>
+      <button class="ico tog" data-p="vibrate" aria-label="Vibration"><svg viewBox="0 0 24 24"><path d="M8 4h8v16H8zM4.500 8v8M1.800 10v4M19.500 8v8M22.200 10v4"/></svg></button>
+    </div></header>
+  <div id="list"></div>
+</main>
+
+<section id="pause" class="screen" hidden><div class="card"><h2>Paused</h2><p id="pHow"></p><button class="btn" id="resumeBtn">Resume</button><button class="btn alt" id="restartBtn">Restart</button><button class="btn alt" data-home>All games</button></div></section>
+<section id="result" class="screen" hidden><div class="card"><h2 id="rTitle"></h2><div id="stars" aria-hidden="true"></div><div class="big" id="rScore">0</div><p id="rMsg"></p><button class="btn" id="againBtn">Play again</button><div class="row"><button class="btn alt" id="otherBtn">Next game</button><button class="btn alt" data-home>All games</button></div></div></section>
+<section id="err" class="screen" hidden><div class="card"><h2>3D is not available</h2><p>Update "Android System WebView" and Chrome from the Play Store, then try again.</p><button class="btn" data-home>All games</button></div></section>
+<script src="app.js"></script>
+</body>
+</html>

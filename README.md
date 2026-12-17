@@ -29,3 +29,18 @@ To play it in a browser: `cd game && npm ci && mkdir -p ../android/app/src/main/
 ## Signing
 
 `android/app/test.keystore` is a test key, and it is public. Before a Play Store release, sign with a private key that is kept out of this repo.
+
+# Khel Dabba
+
+A second, separate app in `khel-dabba/`: 10 small offline games in one APK, with Knife Rush built in.
+[Download Khel-Dabba.apk](https://github.com/vishwarahulmailbox-stack/Knife-Rush/raw/khel-dabba-apk/Khel-Dabba.apk)
+
+| Aim | Brain | Timing |
+| --- | --- | --- |
+| Teer Kamaan (archery) | Jodi (memory pairs) | Knife Rush |
+| Nishana (shooting stall) | Ginti Rush (quick maths) | Chakri (knife throw) |
+| Gulel (slingshot) | Rang Dhoka (colour trap) | Mithai Tower (stacking) |
+| Bubble Pop | | |
+
+Each game is one file, `khel-dabba/src/g-*.js` (the brain games share `g-mind.js`). `games.js` lists them with their star scores.
+To build the pages: `(cd game && npm ci) && cd khel-dabba && npm ci && npm run build`.
