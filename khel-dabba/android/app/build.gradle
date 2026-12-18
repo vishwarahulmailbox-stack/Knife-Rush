@@ -4,11 +4,12 @@ android {
     namespace 'com.kheldabba.games'
     compileSdk 35
     defaultConfig {
+        // Kept from the app's first name, so updates install over it and keep saved scores.
         applicationId 'com.kheldabba.games'
         minSdk 24
         targetSdk 35
         versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger())
-        versionName '1.0.0'
+        versionName '1.0.1'
     }
     // Test key, kept in the repo so every build can be installed over the last one.
     // For the Play Store, make a private key and keep it out of this repo.

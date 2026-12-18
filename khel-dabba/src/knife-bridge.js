@@ -1,4 +1,4 @@
-// Runs after Knife Rush inside Khel Dabba: adds a way back to the other games.
+// Runs after Knife Rush inside Play Box: adds a way back to the other games.
 const back = () => { location.replace('index.html'); };
 const gameBack = window.onAndroidBack;
 window.onAndroidBack = () => { if (!gameBack()) back(); return true; };

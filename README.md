@@ -30,10 +30,10 @@ To play it in a browser: `cd game && npm ci && mkdir -p ../android/app/src/main/
 
 `android/app/test.keystore` is a test key, and it is public. Before a Play Store release, sign with a private key that is kept out of this repo.
 
-# Khel Dabba
+# Play Box
 
 A second, separate app in `khel-dabba/`: 10 small offline games in one APK, with Knife Rush built in.
-[Download Khel-Dabba.apk](https://github.com/vishwarahulmailbox-stack/Knife-Rush/raw/khel-dabba-apk/Khel-Dabba.apk)
+[Download Play-Box.apk](https://github.com/vishwarahulmailbox-stack/Knife-Rush/raw/khel-dabba-apk/Play-Box.apk)
 
 | Aim | Brain | Timing |
 | --- | --- | --- |
