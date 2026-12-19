@@ -53,3 +53,27 @@ export function xo(A) {
     if (MOVE) { s.T -= dt; A.bar(s.T / MOVE, s.T < 3); if (s.T <= 0) { A.pop('Too slow!', innerWidth / 2, innerHeight * .3); A.sfx.bad(); s.turn = 2; go(); } }
   }, bot(t, e = 1) { if (s.over || s.end || s.turn !== 1) return; tap(think(s.b, n, k, 1, .1 * e)); } };
 }
+
+// Pass and play: two people share one phone. No levels, no timer, just a running score.
+let size = 3;
+export function xoDuo(A) {
+  const d = document.getElementById('dom'), s = { b: [], turn: 1, first: 1, wins: [0, 0, 0], end: false }; d.className = 'xo duo';
+  d.innerHTML = '<div class="sizes" role="group" aria-label="Board size">' + [3, 5, 6].map(n => `<button data-n="${n}">${n} x ${n}</button>`).join('') + '</div><div class="vs"><div class="p p1"><small>Player 1</small><b>X</b><i>0</i></div><div class="p dr"><small>Draws</small><i>0</i></div><div class="p p2"><small>Player 2</small><b>O</b><i>0</i></div></div><div class="turn" role="status"></div><div class="board"></div><div class="foot"><div class="rule"></div><button class="btn" hidden>Next round</button></div>';
+  const q = c => d.querySelector(c), bd = q('.board'), turn = q('.turn'), rule = q('.rule'), next = q('.foot .btn'); let L, k;
+  function show() {
+    turn.textContent = s.end ? (s.won ? `Player ${s.won} wins!` : "It's a draw") : `Player ${s.turn}, your turn`; turn.className = 'turn t' + (s.end ? s.won || 0 : s.turn);
+    q('.p1').classList.toggle('on', !s.end && s.turn === 1); q('.p2').classList.toggle('on', !s.end && s.turn === 2); ['.p1', '.dr', '.p2'].forEach((c, i) => { q(c + ' i').textContent = s.wins[[1, 0, 2][i]]; }); rule.hidden = s.end; next.hidden = !s.end;
+  }
+  function round() {
+    const n = size; k = n === 3 ? 3 : 4; L = linesFor(n, k); Object.assign(s, { b: Array(n * n).fill(0), end: false, won: 0, turn: s.first }); bd.style.setProperty('--n', n); bd.innerHTML = ''; rule.textContent = k + ' in a row wins';
+    s.cells = s.b.map((_, i) => { const c = document.createElement('button'); c.setAttribute('aria-label', `Row ${Math.floor(i / n) + 1}, column ${i % n + 1}, empty`); c.onclick = () => tap(i); bd.append(c); return c; });
+    d.querySelectorAll('.sizes button').forEach(b => { b.classList.toggle('on', +b.dataset.n === n); b.setAttribute('aria-pressed', +b.dataset.n === n); }); show();
+  }
+  function tap(i) {
+    if (s.end || s.b[i]) return; const w = s.turn, c = s.cells[i]; s.b[i] = w; c.innerHTML = w === 1 ? X : O; s.cells.forEach(e => e.classList.remove('last')); c.className = (w === 1 ? 'x' : 'o') + ' last'; c.setAttribute('aria-label', w === 1 ? 'X' : 'O'); A.sfx.flip(); A.buzz(12);
+    const line = winner(s.b, L); if (line) { line.forEach(j => s.cells[j].classList.add('win')); s.end = true; s.won = w; s.wins[w]++; A.sfx.win(); A.buzz(50); } else if (!s.b.includes(0)) { s.end = true; s.wins[0]++; A.sfx.bad(); } else s.turn = 3 - w;
+    if (s.end) s.first = 3 - s.first; show(); // the other player starts the next round
+  }
+  next.onclick = () => { A.sfx.click(); round(); }; d.querySelectorAll('.sizes button').forEach(b => { b.onclick = () => { if (+b.dataset.n === size) return; size = +b.dataset.n; A.sfx.click(); round(); }; });
+  round(); return { s, tap, resize() { }, update() { } };
+}

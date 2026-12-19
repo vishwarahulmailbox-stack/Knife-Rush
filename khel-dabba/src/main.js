@@ -39,14 +39,14 @@ export const A = {
 
 // ---------- flow ----------
 function stop() { if (S.inst) { S.inst.dispose && S.inst.dispose(); S.inst = null; } $('dom').innerHTML = ''; $('dom').className = ''; $('pops').innerHTML = ''; A.cross(0, 0, false); }
-function play(def, level = prog(def.id).open) {
-  stop(); Object.assign(S, { def, level, score: 0, shown: -1, state: 'play' }); A.d = ease(level); A.rng = seeded(level * 7919 + def.id.length * 131 + def.id.charCodeAt(0));
+function play(def, level = prog(def.id).open, duo = false) {
+  stop(); Object.assign(S, { def, level, duo, score: 0, shown: -1, state: 'play' }); A.d = ease(level); A.rng = seeded(level * 7919 + def.id.length * 131 + def.id.charCodeAt(0));
   for (const k in last) delete last[k];
   const m = def.mode; $('gl').hidden = m !== '3d'; $('cv').hidden = m !== '2d'; $('dom').hidden = m !== 'dom'; $('pad').hidden = m === 'dom';
-  $('home').hidden = $('levels').hidden = true; show(null); $('label').textContent = 'Level ' + level; $('hud').hidden = false; A.goal(''); A.bar(null); A.pips(0, 0); A.note('');
+  $('home').hidden = $('levels').hidden = true; show(null); $('label').textContent = duo ? '2 players' : 'Level ' + level; $('hud').hidden = false; A.goal(''); A.bar(null); A.pips(0, 0); A.note('');
   save.plays[def.id] = (save.plays[def.id] || 0) + 1; store();
-  $('how').textContent = def.how; S.msg = ''; $('how').className = def.quiet || save.plays[def.id] > 4 ? '' : 'on' + (m === '3d' ? ' hi' : ''); S.howT = m === 'dom' ? 3 : 5; $('hud').className = m === '2d' ? 'flat' : '';
-  try { S.inst = def.make(A); } catch (e) { console.error(e); S.state = 'err'; $('hud').hidden = true; show('err'); return; }
+  $('how').textContent = def.how; S.msg = ''; $('how').className = def.quiet || save.plays[def.id] > 4 ? '' : 'on' + (m === '3d' ? ' hi' : ''); S.howT = m === 'dom' ? 3 : 5; $('hud').className = duo ? 'duo' : m === '2d' ? 'flat' : '';
+  try { S.inst = (duo ? def.duo : def.make)(A); } catch (e) { console.error(e); S.state = 'err'; $('hud').hidden = true; show('err'); return; }
   frame = 0;
 }
 function finish() {
@@ -59,7 +59,7 @@ function finish() {
   if (!ok) sfx.lose(); for (let i = 0; i < n; i++) setTimeout(() => { if (S.state === 'over') { $('stars').children[i].classList.add('on'); sfx.star(i); buzz(20); } }, 320 + i * 260);
 }
 function show(id) { for (const s of ['pause', 'result', 'err']) $(s).hidden = s !== id; }
-function pause() { if (S.state !== 'play') return; S.state = 'pause'; if (S.inst.hush) S.inst.hush(); S.inst.up && S.inst.up(-1, -1, true); $('pHow').textContent = S.def.how; show('pause'); }
+function pause() { if (S.state !== 'play') return; S.state = 'pause'; if (S.inst.hush) S.inst.hush(); S.inst.up && S.inst.up(-1, -1, true); $('pHow').textContent = S.duo ? 'Take turns on the same phone' : S.def.how; show('pause'); }
 function unpause() { S.state = 'play'; show(null); frame = 0; }
 function leave() { stop(); show(null); $('hud').hidden = true; for (const c of ['gl', 'cv', 'dom', 'pad', 'home', 'levels']) $(c).hidden = true; }
 function home() {
@@ -73,7 +73,7 @@ function home() {
 function levels(def) {
   if (def.page) { location.href = def.page; return; }
   leave(); S.state = 'levels'; S.def = def; $('levels').hidden = false; $('levels').style.setProperty('--c', def.tint); const p = prog(def.id);
-  $('lName').textContent = def.name; $('lStars').innerHTML = star(1) + sum(p.stars) + ' / 300'; $('lPlay').textContent = 'Play level ' + p.open;
+  $('lName').textContent = def.name; $('lStars').innerHTML = star(1) + sum(p.stars) + ' / 300'; $('lPlay').textContent = (def.duo ? 'Play computer, level ' : 'Play level ') + p.open; $('lDuo').hidden = !def.duo;
   $('lGrid').innerHTML = Array.from({ length: LAST }, (_, i) => { const l = i + 1, open = l <= p.open, n = p.stars[i] || 0; return `<button data-l="${l}" ${open ? '' : 'disabled'} class="${l === p.open ? 'now' : ''}" aria-label="Level ${l}, ${open ? n + ' stars' : 'locked'}">${l}${open ? `<span>${[1, 2, 3].map(k => star(k <= n)).join('')}</span>` : ''}</button>`; }).join('');
   const now = $('lGrid').querySelector('.now'); $('lGrid').scrollTop = Math.max(0, now.offsetTop - $('lGrid').clientHeight / 2);
 }
@@ -81,7 +81,7 @@ $('lGrid').addEventListener('click', e => { const b = e.target.closest('button')
 const sync = b => { const on = prefs[b.dataset.p]; b.classList.toggle('off', !on); b.setAttribute('aria-pressed', on); };
 $('list').addEventListener('click', e => { const t = e.target.closest('.tile'); if (t) { unlock(); sfx.click(); levels(GAMES.find(g => g.id === t.dataset.id)); } });
 const click = (id, f) => $(id).addEventListener('click', () => { unlock(); sfx.click(); f(); });
-click('pauseBtn', pause); click('resumeBtn', unpause); click('restartBtn', () => play(S.def, S.level)); click('replayBtn', () => play(S.def, S.level));
+click('pauseBtn', pause); click('resumeBtn', unpause); click('restartBtn', () => play(S.def, S.level, S.duo)); click('lDuo', () => play(S.def, 1, true)); click('replayBtn', () => play(S.def, S.level));
 click('againBtn', () => play(S.def, S.more ? S.level + 1 : S.level)); click('lPlay', () => play(S.def)); click('lBack', home);
 document.querySelectorAll('[data-levels]').forEach(b => b.addEventListener('click', () => { sfx.click(); levels(S.def); }));
 document.querySelectorAll('[data-home]').forEach(b => b.addEventListener('click', () => { sfx.click(); home(); }));

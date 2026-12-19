@@ -6,7 +6,7 @@ import { chakri } from './g-chakri.js';
 import { bubble } from './g-bubble.js';
 import { tower } from './g-tower.js';
 import { gaadi } from './g-gaadi.js';
-import { xo } from './g-xo.js';
+import { xo, xoDuo } from './g-xo.js';
 import { jodi, ginti, rang } from './g-mind.js';
 
 const AIM = 'Nishana lagao', MIND = 'Dimaag lagao', TIME = 'Haath ki safai';
@@ -18,7 +18,7 @@ export const GAMES = [
   { id: 'jodi', name: 'Jodi', sub: 'Memory pairs', group: MIND, tint: '#116f6b', mode: 'dom', make: jodi, how: 'Remember the cards, then find the pairs', tip: 'Be quicker for more stars' },
   { id: 'ginti', name: 'Ginti Rush', sub: 'Quick maths', group: MIND, tint: '#2f5d50', mode: 'dom', quiet: true, make: ginti, how: 'Tap the right answer before time runs out', tip: 'Keep all hearts for 3 stars' },
   { id: 'rang', name: 'Rang Dhoka', sub: 'Colour trap', group: MIND, tint: '#8a2f86', mode: 'dom', quiet: true, make: rang, how: 'Read the rule, then tap fast', tip: 'Keep all hearts for 3 stars' },
-  { id: 'xo', name: 'Zero Kaata', sub: 'XO, tic tac toe', group: MIND, tint: '#2f5aa8', mode: 'dom', quiet: true, make: xo, how: 'Make a line before the computer does', tip: 'Keep all hearts for 3 stars' },
+  { id: 'xo', name: 'Zero Kaata', sub: 'XO, 1 or 2 players', group: MIND, tint: '#2f5aa8', mode: 'dom', quiet: true, make: xo, duo: xoDuo, how: 'Make a line before the computer does', tip: 'Keep all hearts for 3 stars' },
   { id: 'gaadi', name: 'Gaadi Race', sub: 'Car racing', group: TIME, tint: '#2a2f45', mode: '3d', make: gaadi, how: 'Slide left and right to steer. Dodge the traffic!', tip: 'Finish 1st for 3 stars' },
   { id: 'knife', name: 'Knife Rush', sub: 'Chop the veggies', group: TIME, tint: '#b5521a', page: 'knife.html' },
   { id: 'chakri', name: 'Chakri', sub: 'Knife throw', group: TIME, tint: '#34508f', mode: '3d', make: chakri, how: 'Tap to throw. Do not hit another knife!', tip: 'Keep all hearts for 3 stars' },

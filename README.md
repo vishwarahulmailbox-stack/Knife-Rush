@@ -40,7 +40,7 @@ A second, separate app in `khel-dabba/`: 12 small offline games in one APK, each
 | Teer Kamaan (archery) | Jodi (memory pairs) | Knife Rush |
 | Nishana (shooting stall) | Ginti Rush (quick maths) | Chakri (knife throw) |
 | Gulel (slingshot) | Rang Dhoka (colour trap) | Mithai Tower (stacking) |
-| Bubble Pop | Zero Kaata (XO) | Gaadi Race (car racing) |
+| Bubble Pop | Zero Kaata (XO, 1 or 2 players) | Gaadi Race (car racing) |
 
 Each game is one file, `khel-dabba/src/g-*.js` (the brain games share `g-mind.js`). `games.js` lists them, and `level.js` holds the one difficulty curve they all follow: easy to medium over levels 1-10, then steadily harder to level 100.
 To build the pages: `(cd game && npm ci) && cd khel-dabba && npm ci && npm run build`.

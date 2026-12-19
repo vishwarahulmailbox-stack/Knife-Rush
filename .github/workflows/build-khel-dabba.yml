@@ -24,15 +24,15 @@ jobs:
       - name: Build APK
         run: |
           gradle -p khel-dabba/android assembleRelease --no-daemon
-          mkdir out && cp khel-dabba/android/app/build/outputs/apk/release/app-release.apk out/Play-Box-v1.1.0.apk
-          "$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)/apksigner" verify --verbose out/Play-Box-v1.1.0.apk
-          "$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)/aapt2" dump badging out/Play-Box-v1.1.0.apk
+          mkdir out && cp khel-dabba/android/app/build/outputs/apk/release/app-release.apk out/Play-Box-v1.2.0.apk
+          "$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)/apksigner" verify --verbose out/Play-Box-v1.2.0.apk
+          "$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)/aapt2" dump badging out/Play-Box-v1.2.0.apk
       - uses: actions/upload-artifact@v4
         with: { name: Play-Box-APK, path: out/*.apk }
       # Keep the newest APK on its own branch, so it has one direct download link.
       - name: Save APK to its own branch
         run: |
-          cp out/Play-Box-v1.1.0.apk "$RUNNER_TEMP/Play-Box.apk" && cd "$RUNNER_TEMP"
+          cp out/Play-Box-v1.2.0.apk "$RUNNER_TEMP/Play-Box.apk" && cd "$RUNNER_TEMP"
           mkdir pub && mv Play-Box.apk pub/ && cd pub && git init -q -b khel-dabba-apk
           git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add Play-Box.apk && git commit -qm "APK from ${GITHUB_SHA::7}"
