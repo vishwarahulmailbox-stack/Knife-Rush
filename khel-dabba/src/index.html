@@ -14,7 +14,7 @@
 <div id="hud" hidden>
   <div class="top">
     <div class="scorebox"><div id="score">0</div><div id="pips"></div></div>
-    <div class="mid"><span id="label"></span><div class="bar" id="barBox"><i id="bar"></i></div></div>
+    <div class="mid"><span id="label"></span><span id="goal"></span><div class="bar" id="barBox"><i id="bar"></i></div></div>
     <button class="ico" id="pauseBtn" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z"/></svg></button>
   </div>
   <div id="note"></div>
@@ -32,8 +32,13 @@
   <div id="list"></div>
 </main>
 
-<section id="pause" class="screen" hidden><div class="card"><h2>Paused</h2><p id="pHow"></p><button class="btn" id="resumeBtn">Resume</button><button class="btn alt" id="restartBtn">Restart</button><button class="btn alt" data-home>All games</button></div></section>
-<section id="result" class="screen" hidden><div class="card"><h2 id="rTitle"></h2><div id="stars" aria-hidden="true"></div><div class="big" id="rScore">0</div><p id="rMsg"></p><button class="btn" id="againBtn">Play again</button><div class="row"><button class="btn alt" id="otherBtn">Next game</button><button class="btn alt" data-home>All games</button></div></div></section>
+<section id="levels" hidden>
+  <div class="lhead"><button class="ico" id="lBack" aria-label="All games"><svg viewBox="0 0 24 24"><path d="M15 4l-9 8 9 8" style="fill:none;stroke:var(--ink);stroke-width:3.500;stroke-linecap:round;stroke-linejoin:round"/></svg></button><h2 id="lName"></h2><div id="lStars"></div></div>
+  <div id="lGrid"></div>
+  <button class="btn" id="lPlay">Play</button>
+</section>
+<section id="pause" class="screen" hidden><div class="card"><h2>Paused</h2><p id="pHow"></p><button class="btn" id="resumeBtn">Resume</button><button class="btn alt" id="restartBtn">Restart</button><div class="row"><button class="btn alt" data-levels>Levels</button><button class="btn alt" data-home>All games</button></div></div></section>
+<section id="result" class="screen" hidden><div class="card"><h2 id="rTitle"></h2><div id="stars" aria-hidden="true"></div><p id="rMsg"></p><button class="btn" id="againBtn">Next level</button><button class="btn alt" id="replayBtn">Replay</button><div class="row"><button class="btn alt" data-levels>Levels</button><button class="btn alt" data-home>All games</button></div></div></section>
 <section id="err" class="screen" hidden><div class="card"><h2>3D is not available</h2><p>Update "Android System WebView" and Chrome from the Play Store, then try again.</p><button class="btn" data-home>All games</button></div></section>
 <script src="app.js"></script>
 </body>

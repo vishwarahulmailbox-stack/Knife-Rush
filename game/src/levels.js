@@ -3,19 +3,15 @@ const rng = (a) => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^
 const LEN = { carrot: 3.5, cucumber: 3.3, tomato: 1.25, mushroom: 1.2, eggplant: 3.1, capsicum: 1.75, corn: 3, onion: 1.35 };
 export const HURDLE = { tray: { half: .8, h: .36, amp: 0 }, stone: { half: .5, h: .75, amp: 0 }, belan: { half: .3, h: .62, amp: .75 } };
 
-// speed: track units per second, gap: seconds of free time on each side of a hurdle
-export const LEVELS = [
-  { speed: 4.0, gap: .62, n: 7, veg: ['carrot', 'tomato'], hurdle: ['tray'] },
-  { speed: 4.3, gap: .56, n: 9, veg: ['carrot', 'mushroom', 'tomato'], hurdle: ['tray'] },
-  { speed: 4.6, gap: .52, n: 10, veg: ['cucumber', 'mushroom', 'carrot'], hurdle: ['tray', 'stone'] },
-  { speed: 4.9, gap: .48, n: 11, veg: ['capsicum', 'cucumber', 'tomato', 'onion'], hurdle: ['tray', 'stone'] },
-  { speed: 5.2, gap: .45, n: 12, veg: ['corn', 'onion', 'capsicum', 'carrot'], hurdle: ['tray', 'stone', 'belan'] },
-  { speed: 5.5, gap: .42, n: 13, veg: ['eggplant', 'corn', 'mushroom', 'tomato'], hurdle: ['belan', 'tray', 'stone'] },
-  { speed: 5.9, gap: .39, n: 14, veg: ['eggplant', 'cucumber', 'onion', 'capsicum'], hurdle: ['belan', 'stone', 'tray'] },
-  { speed: 6.3, gap: .36, n: 16, veg: ['carrot', 'corn', 'mushroom', 'eggplant'], hurdle: ['belan', 'stone', 'tray'] },
-  { speed: 6.7, gap: .33, n: 17, veg: ['cucumber', 'eggplant', 'onion', 'tomato', 'corn'], hurdle: ['belan', 'stone', 'tray'] },
-  { speed: 7.1, gap: .31, n: 19, veg: Object.keys(LEN), hurdle: ['belan', 'stone', 'tray'] },
-];
+// Easy to medium over levels 1-10, then steadily harder up to level 100.
+export const ease = l => l <= 10 ? .25 * (l - 1) / 9 : .25 + .75 * Math.pow((l - 10) / 90, .85);
+const INTRO = [['carrot', 'tomato'], ['carrot', 'mushroom', 'tomato'], ['cucumber', 'mushroom', 'carrot'], ['capsicum', 'cucumber', 'tomato', 'onion'], ['corn', 'onion', 'capsicum', 'carrot'], ['eggplant', 'corn', 'mushroom', 'tomato'], ['eggplant', 'cucumber', 'onion', 'capsicum'], ['carrot', 'corn', 'mushroom', 'eggplant'], ['cucumber', 'eggplant', 'onion', 'tomato', 'corn']];
+// speed: track units per second, gap: seconds of free time on each side of a hurdle,
+// n: groups of vegetables, dbl: chance of two hurdles in a row, pass: share that must be chopped
+export const LEVELS = Array.from({ length: 100 }, (_, i) => {
+  const l = i + 1, d = ease(l);
+  return { speed: 4 + d * 4.3, gap: .62 - .36 * Math.pow(d, .7), n: Math.round(7 + d * 19), dbl: l < 5 ? 0 : .1 + d * .35, pass: .5 + d * .25, veg: INTRO[i] || Object.keys(LEN), hurdle: l < 3 ? ['tray'] : l < 5 ? ['tray', 'stone'] : ['belan', 'stone', 'tray'] };
+});
 
 export class Course {
   constructor(level) { // null = endless
@@ -32,7 +28,7 @@ export class Course {
     const v = this.pick(c.veg), n = LEN[v] > 2 ? 1 + (r() < .45 ? 1 : 0) : 2 + Math.floor(r() * 3);
     for (let i = 0; i < n; i++) { this.items.push({ kind: 'veg', type: v, d: this.d, L: LEN[v] }); this.d += LEN[v] + .3 + r() * .3; }
     if (lastOne) return;
-    const hs = k > 4 && r() < .22 ? 2 : 1;
+    const hs = k > 2 && r() < (c.dbl ?? .22) ? 2 : 1;
     for (let i = 0; i < hs; i++) {
       const h = c.hurdle[Math.floor(r() * c.hurdle.length)], H = HURDLE[h], pad = H.half + H.amp + c.gap * sp;
       this.d += pad - (i ? c.gap * sp * .6 : 0); this.items.push({ kind: 'hurdle', type: h, d: this.d, ph: r() * 6 }); this.d += pad;

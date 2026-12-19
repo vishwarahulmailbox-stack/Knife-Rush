@@ -5,13 +5,14 @@ import { Course, LEVELS, HURDLE } from './levels.js';
 import { sfx, buzz, unlock, suspend, resume, prefs } from './audio.js';
 
 const $ = id => document.getElementById(id), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), rnd = (a, b) => a + Math.random() * (b - a);
-const MULT = [1, 2, 3, 5], TOP = 1.95, PASS = .5, STAR = [.5, .75, .92];
+const MULT = [1, 2, 3, 5], TOP = 1.95, starsAt = p => [p, (p + .95) / 2, .95];
 const COLORS = { tray: '#cfd8de', stone: '#8a8d95', belan: '#8c4a26' };
 
 // ---------- saved progress ----------
 let save = { unlocked: 1, stars: [], best: 0, prefs: {} };
 try { save = Object.assign(save, JSON.parse(localStorage.getItem('knife-rush') || '{}')); } catch (e) { }
 Object.assign(prefs, save.prefs);
+while (save.unlocked < LEVELS.length && save.stars[save.unlocked - 1]) save.unlocked++; // levels added in an update
 const store = () => { save.prefs = { ...prefs }; try { localStorage.setItem('knife-rush', JSON.stringify(save)); } catch (e) { } };
 
 let world;
@@ -219,15 +220,15 @@ function levels() {
     b.innerHTML = open ? `${i + 1}<span>${[1, 2, 3].map(k => star(k <= n)).join('')}</span>` : '<svg class="lock" viewBox="0 0 24 24"><path d="M7 10V7a5 5 0 0110 0v3h1a1 1 0 011 1v9a1 1 0 01-1 1H6a1 1 0 01-1-1v-9a1 1 0 011-1zm2.500 0h5V7a2.500 2.500 0 00-5 0z"/></svg>';
     b.onclick = () => { unlock(); sfx.click(); start(i); }; g.append(b);
   });
-  show('levels');
+  show('levels'); const now = g.querySelector('.now'); if (now) g.scrollTop = now.offsetTop - g.offsetTop - 120;
 }
 function finish() {
   G.state = 'over'; hud(false);
-  const end = G.course.endless, pc = G.passLen ? G.cutLen / G.passLen : 0, ok = !end && G.won && pc >= PASS, n = ok ? STAR.filter(s => pc >= s).length : 0;
+  const end = G.course.endless, pc = G.passLen ? G.cutLen / G.passLen : 0, need = end ? 0 : LEVELS[G.level].pass, STAR = starsAt(need), ok = !end && G.won && pc >= need, n = ok ? STAR.filter(s => pc >= s).length : 0;
   let title, msg = '';
   if (end) { const rec = G.score > save.best; if (rec) save.best = G.score; title = rec ? 'New best!' : 'Out of knives'; msg = rec ? '' : 'Best: ' + save.best; }
-  else if (ok) { title = 'Level ' + (G.level + 1) + ' done!'; save.stars[G.level] = Math.max(save.stars[G.level] || 0, n); save.unlocked = Math.max(save.unlocked, Math.min(LEVELS.length, G.level + 2)); msg = n < 3 ? `Chop ${Math.round(STAR[n] * 100)}% for ${n + 1} stars` : 'Every bit chopped. Superb!'; if (G.level === LEVELS.length - 1) msg = 'All 10 levels cleared! Try Endless.'; }
-  else { title = G.won ? 'Too much left uncut' : 'Out of knives'; msg = G.won ? 'Chop at least 50% to pass' : 'Lift the knife before a hurdle'; }
+  else if (ok) { title = 'Level ' + (G.level + 1) + ' done!'; save.stars[G.level] = Math.max(save.stars[G.level] || 0, n); save.unlocked = Math.max(save.unlocked, Math.min(LEVELS.length, G.level + 2)); msg = n < 3 ? `Chop ${Math.round(STAR[n] * 100)}% for ${n + 1} stars` : 'Every bit chopped. Superb!'; if (G.level === LEVELS.length - 1) msg = `All ${LEVELS.length} levels cleared! Try Endless.`; }
+  else { title = G.won ? 'Too much left uncut' : 'Out of knives'; msg = G.won ? `Chop at least ${Math.round(need * 100)}% to pass` : 'Lift the knife before a hurdle'; }
   store(); $('rTitle').textContent = title; $('rMsg').textContent = msg; $('rMsg').hidden = !msg;
   $('rScore').textContent = G.score; $('rSlices').textContent = G.slicesN; $('rCut').textContent = end ? G.bestMult + 'x' : Math.round(pc * 100) + '%'; $('rCutL').textContent = end ? 'Top combo' : 'Chopped';
   const more = ok && G.level < LEVELS.length - 1; $('nextBtn').textContent = more ? 'Next level' : 'Play again'; $('againBtn').hidden = !more; G.more = more;

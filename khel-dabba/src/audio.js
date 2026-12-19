@@ -57,6 +57,13 @@ export const sfx = {
   star(i) { if (!on()) return; tone(880 * [1, 1.25, 1.5][i], ctx.currentTime, .4, .25, 'triangle'); },
   lose() { if (!on()) return; const t = ctx.currentTime;[392, 330, 262, 196].forEach((f, i) => tone(f, t + i * .14, .35, .22, 'triangle')); },
 };
+// Engine hum for the racing game. rev is 0 to 1; call with null to stop.
+let eng;
+export function engine(rev) {
+  if (rev === null || !on()) { if (eng) { const e = eng; eng = null; e.g.gain.setTargetAtTime(0, ctx.currentTime, .05); e.a.stop(ctx.currentTime + .3); e.b.stop(ctx.currentTime + .3); } return; }
+  if (!eng) { const a = ctx.createOscillator(), b = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain(); a.type = 'sawtooth'; b.type = 'square'; f.type = 'lowpass'; g.gain.value = 0; a.connect(f); b.connect(f); f.connect(g); g.connect(master); a.start(); b.start(); eng = { a, b, f, g }; }
+  const t = ctx.currentTime, h = 48 + rev * 92; eng.a.frequency.setTargetAtTime(h, t, .06); eng.b.frequency.setTargetAtTime(h * .502, t, .06); eng.f.frequency.setTargetAtTime(260 + rev * 620, t, .08); eng.g.gain.setTargetAtTime(.05 + rev * .045, t, .08);
+}
 export function buzz(p) { if (prefs.vibrate && navigator.vibrate) try { navigator.vibrate(p); } catch (e) { } }
 
 // A light marimba + hand-drum loop.

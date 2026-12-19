@@ -26,15 +26,15 @@ jobs:
       - name: Build APK
         run: |
           gradle -p android assembleRelease --no-daemon
-          mkdir out && cp android/app/build/outputs/apk/release/app-release.apk out/Knife-Rush-v1.0.0.apk
-          "$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)/apksigner" verify --verbose out/Knife-Rush-v1.0.0.apk
-          "$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)/aapt2" dump badging out/Knife-Rush-v1.0.0.apk
+          mkdir out && cp android/app/build/outputs/apk/release/app-release.apk out/Knife-Rush-v1.1.0.apk
+          "$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)/apksigner" verify --verbose out/Knife-Rush-v1.1.0.apk
+          "$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)/aapt2" dump badging out/Knife-Rush-v1.1.0.apk
       - uses: actions/upload-artifact@v4
         with: { name: Knife-Rush-APK, path: out/*.apk }
       # Keep the newest APK on its own branch, so it has one direct download link.
       - name: Save APK to the apk branch
         run: |
-          cp out/Knife-Rush-v1.0.0.apk "$RUNNER_TEMP/Knife-Rush.apk" && cd "$RUNNER_TEMP"
+          cp out/Knife-Rush-v1.1.0.apk "$RUNNER_TEMP/Knife-Rush.apk" && cd "$RUNNER_TEMP"
           mkdir pub && mv Knife-Rush.apk pub/ && cd pub && git init -q -b apk
           git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add Knife-Rush.apk && git commit -qm "APK from ${GITHUB_SHA::7}"

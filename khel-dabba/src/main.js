@@ -1,26 +1,29 @@
 import { GAMES } from './games.js';
 import { sfx, buzz, unlock, suspend, resume, prefs } from './audio.js';
-import { lowerQuality, clamp } from './stage.js';
+import { lowerQuality, clamp, lerp } from './stage.js';
+import { ease, seeded, LAST } from './level.js';
 
 const $ = id => document.getElementById(id);
-let save = { best: {}, plays: {}, prefs: {} };
+let save = { levels: {}, plays: {}, prefs: {} };
 try { save = Object.assign(save, JSON.parse(localStorage.getItem('khel-dabba') || '{}')); } catch (e) { }
 Object.assign(prefs, save.prefs);
 const store = () => { save.prefs = { ...prefs }; try { localStorage.setItem('khel-dabba', JSON.stringify(save)); } catch (e) { } };
 const knife = () => { try { return JSON.parse(localStorage.getItem('knife-rush') || '{}'); } catch (e) { return {}; } };
 
-const S = { state: 'home', def: null, inst: null, score: 0, shown: 0, howT: 0 };
+const prog = id => save.levels[id] || (save.levels[id] = { open: 1, stars: [] }), sum = a => a.reduce((x, y) => x + (y || 0), 0);
+const S = { state: 'home', level: 1, def: null, inst: null, score: 0, shown: 0, howT: 0 };
 const STARP = '<path d="M12 2.600l2.900 6 6.500.9-4.700 4.600 1.100 6.500L12 17.500l-5.800 3.100 1.100-6.500L2.600 9.500l6.500-.9z"/>';
 const star = on => `<svg viewBox="0 0 24 24" class="st ${on ? 'on' : ''}">${STARP}</svg>`;
-const starsFor = (def, sc) => def.stars ? def.stars.filter(s => sc >= s).length : 0;
 
 // ---------- what each game can use ----------
 const last = {};
 const put = (k, v, f) => { if (last[k] !== v) { last[k] = v; f(v); } };
 export const A = {
-  sfx, buzz, get score() { return S.score; },
+  sfx, buzz, get score() { return S.score; }, get level() { return S.level; },
+  d: 0, // difficulty of this level, 0 to 1
+  mix(a, b, pow = 1) { return lerp(a, b, Math.pow(A.d, pow)); }, int(a, b, pow) { return Math.round(A.mix(a, b, pow)); },
   add(n, x, y, text, gold) { S.score = Math.max(0, S.score + n); if (x !== undefined) A.pop(text || (n > 0 ? '+' + n : '' + n), x, y, gold); },
-  label(t) { put('label', t, v => { $('label').textContent = v; $('label').hidden = !v; }); },
+  goal(t) { put('goal', t, v => { $('goal').textContent = v; $('goal').hidden = !v; }); },
   bar(f, low) { $('barBox').hidden = f == null; if (f != null) { $('bar').style.transform = `scaleX(${clamp(f, 0, 1)})`; $('bar').classList.toggle('low', !!low); } },
   pips(n, total, kind = 'dot') { put('pips', n + '/' + total + kind, () => { $('pips').innerHTML = Array.from({ length: total }, (_, i) => `<i class="${kind} ${i < n ? '' : 'gone'}"></i>`).join(''); }); },
   note(html) { put('note', html || '', v => { $('note').innerHTML = v; $('note').hidden = !v; }); },
@@ -30,48 +33,57 @@ export const A = {
   },
   cross(x, y, on) { const c = $('cross'); c.hidden = !on; if (on) c.style.transform = `translate(${x}px,${y}px)`; },
   flash() { const f = $('flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); },
-  end(title, delay = .7) { if (S.state !== 'play') return; S.state = 'ending'; S.endT = delay; S.title = title; },
+  win(stars, delay = .9) { if (S.state !== 'play') return; S.state = 'ending'; S.endT = delay; S.stars = clamp(Math.round(stars), 1, 3); sfx.win(); },
+  lose(title, msg = '', delay = .9) { if (S.state !== 'play') return; S.state = 'ending'; S.endT = delay; S.stars = 0; S.title = title; S.msg = msg; },
 };
 
 // ---------- flow ----------
 function stop() { if (S.inst) { S.inst.dispose && S.inst.dispose(); S.inst = null; } $('dom').innerHTML = ''; $('dom').className = ''; $('pops').innerHTML = ''; A.cross(0, 0, false); }
-function play(def) {
-  if (def.page) { location.href = def.page; return; }
-  stop(); Object.assign(S, { def, score: 0, shown: -1, state: 'play' });
+function play(def, level = prog(def.id).open) {
+  stop(); Object.assign(S, { def, level, score: 0, shown: -1, state: 'play' }); A.d = ease(level); A.rng = seeded(level * 7919 + def.id.length * 131 + def.id.charCodeAt(0));
   for (const k in last) delete last[k];
   const m = def.mode; $('gl').hidden = m !== '3d'; $('cv').hidden = m !== '2d'; $('dom').hidden = m !== 'dom'; $('pad').hidden = m === 'dom';
-  $('home').hidden = true; show(null); $('hud').hidden = false; A.label(''); A.bar(null); A.pips(0, 0); A.note('');
+  $('home').hidden = $('levels').hidden = true; show(null); $('label').textContent = 'Level ' + level; $('hud').hidden = false; A.goal(''); A.bar(null); A.pips(0, 0); A.note('');
   save.plays[def.id] = (save.plays[def.id] || 0) + 1; store();
-  $('how').textContent = def.how; $('how').className = def.quiet ? '' : 'on' + (m === '3d' ? ' hi' : ''); S.howT = save.plays[def.id] < 4 ? 5 : 2.2;
+  $('how').textContent = def.how; S.msg = ''; $('how').className = def.quiet || save.plays[def.id] > 4 ? '' : 'on' + (m === '3d' ? ' hi' : ''); S.howT = m === 'dom' ? 3 : 5; $('hud').className = m === '2d' ? 'flat' : '';
   try { S.inst = def.make(A); } catch (e) { console.error(e); S.state = 'err'; $('hud').hidden = true; show('err'); return; }
   frame = 0;
 }
 function finish() {
-  S.state = 'over'; const { def, score } = S, old = save.best[def.id] || 0, rec = score > old, n = starsFor(def, score);
-  if (rec) save.best[def.id] = score; store();
-  $('rTitle').textContent = rec && old ? 'New best!' : S.title || 'Game over'; $('rScore').textContent = score;
-  $('rMsg').textContent = n < 3 ? `${def.stars[n]} points for ${n + 1} star${n ? 's' : ''}${old && !rec ? ' · Best ' + old : ''}` : rec ? 'All 3 stars!' : 'Best ' + old;
+  S.state = 'over'; const { def, level, stars: n } = S, p = prog(def.id), ok = n > 0;
+  if (ok) { p.stars[level - 1] = Math.max(p.stars[level - 1] || 0, n); p.open = Math.max(p.open, Math.min(LAST, level + 1)); } store();
+  $('rTitle').textContent = ok ? `Level ${level} done!` : S.title; $('stars').hidden = !ok;
+  const msg = ok ? (level === LAST ? 'You finished all 100 levels!' : n < 3 ? def.tip : '') : S.msg; $('rMsg').textContent = msg; $('rMsg').hidden = !msg;
+  S.more = ok && level < LAST; $('againBtn').textContent = S.more ? 'Next level' : ok ? 'Play again' : 'Try again'; $('replayBtn').hidden = !S.more;
   $('stars').innerHTML = star(0).repeat(3); $('hud').hidden = true; A.cross(0, 0, false); show('result');
-  n ? sfx.win() : sfx.lose(); for (let i = 0; i < n; i++) setTimeout(() => { if (S.state === 'over') { $('stars').children[i].classList.add('on'); sfx.star(i); buzz(20); } }, 420 + i * 260);
+  if (!ok) sfx.lose(); for (let i = 0; i < n; i++) setTimeout(() => { if (S.state === 'over') { $('stars').children[i].classList.add('on'); sfx.star(i); buzz(20); } }, 320 + i * 260);
 }
 function show(id) { for (const s of ['pause', 'result', 'err']) $(s).hidden = s !== id; }
-function pause() { if (S.state !== 'play') return; S.state = 'pause'; S.inst.up && S.inst.up(-1, -1, true); $('pHow').textContent = S.def.how; show('pause'); }
+function pause() { if (S.state !== 'play') return; S.state = 'pause'; if (S.inst.hush) S.inst.hush(); S.inst.up && S.inst.up(-1, -1, true); $('pHow').textContent = S.def.how; show('pause'); }
 function unpause() { S.state = 'play'; show(null); frame = 0; }
+function leave() { stop(); show(null); $('hud').hidden = true; for (const c of ['gl', 'cv', 'dom', 'pad', 'home', 'levels']) $(c).hidden = true; }
 function home() {
-  stop(); S.state = 'home'; show(null); $('hud').hidden = true; for (const c of ['gl', 'cv', 'dom', 'pad']) $(c).hidden = true; $('home').hidden = false;
-  const k = knife(), groups = [...new Set(GAMES.map(g => g.group))];
-  $('list').innerHTML = groups.map(gr => `<h2>${gr}</h2><div class="grid">${GAMES.filter(g => g.group === gr).map(g => {
-    const b = g.id === 'knife' ? 0 : save.best[g.id] || 0, n = starsFor(g, b);
-    const info = g.id === 'knife' ? (k.unlocked > 1 ? 'Level ' + k.unlocked : 'New') : b ? 'Best ' + b : 'New';
-    return `<button class="tile" data-id="${g.id}" style="--c:${g.tint}" aria-label="${g.name}, ${g.sub}. ${info}"><img src="img/${g.id}.webp" alt="" loading="lazy"><span class="tx"><b>${g.name}</b><small>${g.sub}</small><em>${info}${g.stars && b ? `<u>${[0, 1, 2].map(i => star(i < n)).join('')}</u>` : ''}</em></span></button>`;
+  leave(); S.state = 'home'; $('home').hidden = false; const k = knife();
+  $('list').innerHTML = [...new Set(GAMES.map(g => g.group))].map(gr => `<h2>${gr}</h2><div class="grid">${GAMES.filter(g => g.group === gr).map(g => {
+    const p = g.page ? { open: k.unlocked || 1, stars: k.stars || [] } : prog(g.id), n = sum(p.stars), info = 'Level ' + p.open;
+    return `<button class="tile" data-id="${g.id}" style="--c:${g.tint}" aria-label="${g.name}, ${g.sub}. ${info}, ${n} stars"><img src="img/${g.id}.webp" alt="" loading="lazy"><span class="tx"><b>${g.name}</b><small>${g.sub}</small><em>${info}<u>${star(n > 0)}${n}</u></em></span></button>`;
   }).join('')}</div>`).join('');
   document.querySelectorAll('.tog').forEach(sync);
 }
+function levels(def) {
+  if (def.page) { location.href = def.page; return; }
+  leave(); S.state = 'levels'; S.def = def; $('levels').hidden = false; $('levels').style.setProperty('--c', def.tint); const p = prog(def.id);
+  $('lName').textContent = def.name; $('lStars').innerHTML = star(1) + sum(p.stars) + ' / 300'; $('lPlay').textContent = 'Play level ' + p.open;
+  $('lGrid').innerHTML = Array.from({ length: LAST }, (_, i) => { const l = i + 1, open = l <= p.open, n = p.stars[i] || 0; return `<button data-l="${l}" ${open ? '' : 'disabled'} class="${l === p.open ? 'now' : ''}" aria-label="Level ${l}, ${open ? n + ' stars' : 'locked'}">${l}${open ? `<span>${[1, 2, 3].map(k => star(k <= n)).join('')}</span>` : ''}</button>`; }).join('');
+  const now = $('lGrid').querySelector('.now'); $('lGrid').scrollTop = Math.max(0, now.offsetTop - $('lGrid').clientHeight / 2);
+}
+$('lGrid').addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.disabled) { unlock(); sfx.click(); play(S.def, +b.dataset.l); } });
 const sync = b => { const on = prefs[b.dataset.p]; b.classList.toggle('off', !on); b.setAttribute('aria-pressed', on); };
-$('list').addEventListener('click', e => { const t = e.target.closest('.tile'); if (t) { unlock(); sfx.click(); play(GAMES.find(g => g.id === t.dataset.id)); } });
+$('list').addEventListener('click', e => { const t = e.target.closest('.tile'); if (t) { unlock(); sfx.click(); levels(GAMES.find(g => g.id === t.dataset.id)); } });
 const click = (id, f) => $(id).addEventListener('click', () => { unlock(); sfx.click(); f(); });
-click('pauseBtn', pause); click('resumeBtn', unpause); click('restartBtn', () => play(S.def)); click('againBtn', () => play(S.def));
-click('otherBtn', () => { const l = GAMES.filter(g => !g.page); play(l[(l.indexOf(S.def) + 1) % l.length]); });
+click('pauseBtn', pause); click('resumeBtn', unpause); click('restartBtn', () => play(S.def, S.level)); click('replayBtn', () => play(S.def, S.level));
+click('againBtn', () => play(S.def, S.more ? S.level + 1 : S.level)); click('lPlay', () => play(S.def)); click('lBack', home);
+document.querySelectorAll('[data-levels]').forEach(b => b.addEventListener('click', () => { sfx.click(); levels(S.def); }));
 document.querySelectorAll('[data-home]').forEach(b => b.addEventListener('click', () => { sfx.click(); home(); }));
 document.querySelectorAll('.tog').forEach(b => b.addEventListener('click', () => { const p = b.dataset.p; prefs[p] = !prefs[p]; store(); unlock(); sfx.click(); if (p === 'vibrate') buzz(40); sync(b); }));
 
@@ -84,7 +96,7 @@ window.addEventListener('contextmenu', e => e.preventDefault());
 window.addEventListener('resize', () => { if (S.inst && S.inst.resize) { S.inst.resize(); S.inst.render && S.inst.render(); } });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { finger = null; pause(); suspend(); } else { resume(); frame = 0; } });
 // Android back button. Returns false when the app should close.
-window.onAndroidBack = () => { if (S.state === 'play') pause(); else if (S.state === 'pause') unpause(); else if (S.state === 'ending') return true; else if (S.state === 'home') return false; else home(); return true; };
+window.onAndroidBack = () => { if (S.state === 'play') pause(); else if (S.state === 'pause') unpause(); else if (S.state === 'ending') return true; else if (S.state === 'home') return false; else if (S.state === 'over') levels(S.def); else home(); return true; };
 
 // ---------- loop ----------
 let frame = 0, slow = 0, frames = 0;
@@ -104,4 +116,4 @@ function loop(t) {
   }
 }
 home(); requestAnimationFrame(loop);
-if (location.hash === '#test') window.__kd = { S, A, GAMES, play, step, home, save, finish };
+if (location.hash === '#test') window.__kd = { S, A, GAMES, play, step, home, levels, save, finish };

@@ -2,7 +2,7 @@
 
 An offline 3D vegetable-chopping game for Android. Hold to chop, release to lift the knife over hurdles.
 
-- 10 levels with stars, plus Endless mode
+- 100 levels with stars, plus Endless mode
 - 8 vegetables that are really sliced, each with its own inside
 - 3 hurdles: steel tray, stones and a rolling belan
 - 2x, 3x and 5x combos
@@ -32,7 +32,7 @@ To play it in a browser: `cd game && npm ci && mkdir -p ../android/app/src/main/
 
 # Play Box
 
-A second, separate app in `khel-dabba/`: 10 small offline games in one APK, with Knife Rush built in.
+A second, separate app in `khel-dabba/`: 12 small offline games in one APK, each with 100 levels, with Knife Rush built in.
 [Download Play-Box.apk](https://github.com/vishwarahulmailbox-stack/Knife-Rush/raw/khel-dabba-apk/Play-Box.apk)
 
 | Aim | Brain | Timing |
@@ -40,7 +40,7 @@ A second, separate app in `khel-dabba/`: 10 small offline games in one APK, with
 | Teer Kamaan (archery) | Jodi (memory pairs) | Knife Rush |
 | Nishana (shooting stall) | Ginti Rush (quick maths) | Chakri (knife throw) |
 | Gulel (slingshot) | Rang Dhoka (colour trap) | Mithai Tower (stacking) |
-| Bubble Pop | | |
+| Bubble Pop | Zero Kaata (XO) | Gaadi Race (car racing) |
 
-Each game is one file, `khel-dabba/src/g-*.js` (the brain games share `g-mind.js`). `games.js` lists them with their star scores.
+Each game is one file, `khel-dabba/src/g-*.js` (the brain games share `g-mind.js`). `games.js` lists them, and `level.js` holds the one difficulty curve they all follow: easy to medium over levels 1-10, then steadily harder to level 100.
 To build the pages: `(cd game && npm ci) && cd khel-dabba && npm ci && npm run build`.
